@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Personal Library Manager</title>
+  <style>
+    :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#172033;background:#f1f4f8;font-synthesis:none}*{box-sizing:border-box}body{margin:0;padding:32px 18px}.app{max-width:1120px;margin:auto;background:#fff;border:1px solid #d8e0eb;border-radius:14px;box-shadow:0 16px 48px #1c2e481a;overflow:hidden}.head{padding:25px 30px 16px;border-bottom:1px solid #e8edf3}.eyebrow{text-transform:uppercase;letter-spacing:.12em;color:#61738c;font-size:11px;font-weight:700}.head h1{margin:7px 0 0;font-size:25px}.content{padding:22px 30px 28px}.form{background:#f8fafc;border:1px solid #e3e9f0;border-radius:10px;padding:16px}.form h2{font-size:14px;margin:0 0 12px}.grid{display:grid;grid-template-columns:2fr 2fr .8fr 1.2fr;gap:12px}label{font-size:12px;color:#61738c;display:block;margin-bottom:5px}input,select{font:inherit;width:100%;height:39px;border:1px solid #cdd7e3;border-radius:6px;padding:8px 10px;background:#fff;color:#172033}input:focus,select:focus{outline:2px solid #9dc3ff;border-color:#4487df}.actions,.search{display:flex;align-items:center;gap:9px;margin-top:13px}button{font:inherit;font-size:13px;font-weight:600;border:1px solid #cdd7e3;background:white;color:#28374b;padding:9px 13px;border-radius:6px;cursor:pointer}button:hover{background:#f0f5fb}button.primary{background:#2463c4;border-color:#2463c4;color:white}button.primary:hover{background:#1d53a7}.search{margin:20px 0 13px}.search input{max-width:310px}.hint{margin-left:auto;color:#8190a3;font-size:12px}.table-wrap{border:1px solid #e1e7ef;border-radius:8px;overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th{text-align:left;font-size:12px;color:#52657e;background:#f3f6fa;padding:12px 14px;cursor:pointer;user-select:none}td{padding:13px 14px;border-top:1px solid #edf1f5;font-size:13px}tbody tr:hover{background:#f8fbff}tbody tr.selected{background:#eef5ff}.status{font-size:11px;font-weight:650;padding:5px 8px;border-radius:20px;background:#e9f7ef;color:#218451}.status.borrowed{background:#fff3dd;color:#996400}.empty{text-align:center;padding:32px;color:#78889d}.bottom{display:flex;gap:9px;margin-top:14px;align-items:center}.bottom .spacer{flex:1}.danger{color:#b54141}.notice{font-size:12px;color:#718198;margin:17px 2px 0}.footer{border-top:1px solid #edf1f5;padding:12px 30px;color:#91a0b2;font-size:11px}.app-dialog{width:min(440px,calc(100% - 32px));border:1px solid #d8e0eb;border-radius:12px;padding:22px;box-shadow:0 20px 60px #17203340;color:#172033}.app-dialog::backdrop{background:#17203366}.app-dialog h2{font-size:18px;margin:0 0 10px}.app-dialog p{color:#52657e;line-height:1.5;margin:0 0 16px;white-space:pre-line}.app-dialog input{margin-bottom:14px}.dialog-actions{display:flex;justify-content:flex-end;gap:9px}.app-dialog [hidden]{display:none}@media(max-width:700px){body{padding:12px 8px}.content{padding:15px}.head{padding:19px 16px}.grid{grid-template-columns:1fr 1fr}.hint{display:none}}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="head"><div class="eyebrow">Your collection</div><h1>Personal Library Manager</h1></header>
+  <section class="content">
+    <form id="bookForm" class="form" novalidate>
+      <h2 id="formHeading">Add a book</h2>
+      <div class="grid">
+        <div><label for="title">Title</label><input id="title" required maxlength="120" placeholder="Book title"></div>
+        <div><label for="author">Author</label><input id="author" required maxlength="100" placeholder="Author name"></div>
+        <div><label for="year">Year</label><input id="year" type="number" required min="1450" placeholder="2024"></div>
+        <div><label for="genre">Genre</label><select id="genre"><option>Fiction</option><option>Non-fiction</option><option>Mystery</option><option>Fantasy</option><option>Science</option><option>Biography</option><option>History</option><option>Other</option></select></div>
+      </div>
+      <div class="actions"><button class="primary" id="saveButton" type="submit">Add book</button><button type="button" id="clearButton">Clear form</button></div>
+    </form>
+    <div class="search"><label for="search" style="margin:0">Search</label><input id="search" placeholder="Filter by title or author"><span class="hint">Click a row to select it · Double-click for details</span></div>
+    <div class="table-wrap"><table><thead><tr><th data-sort="title">Title ↕</th><th data-sort="author">Author ↕</th><th data-sort="year">Year ↕</th><th data-sort="genre">Genre ↕</th><th data-sort="status">Status ↕</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="bottom"><button id="editButton">Edit selected</button><button class="danger" id="deleteButton">Delete selected</button><button id="borrowButton">Borrow / Return</button></div>
+    <p class="notice">Your books are saved in this browser on this device.</p>
+  </section>
+  <footer class="footer">Personal Library Manager</footer>
+</main>
+<dialog id="appDialog" class="app-dialog" aria-labelledby="appDialogTitle" aria-describedby="appDialogMessage">
+  <form id="appDialogForm" method="dialog">
+    <h2 id="appDialogTitle"></h2>
+    <p id="appDialogMessage"></p>
+    <input id="appDialogInput" aria-label="Borrower's name" maxlength="100" hidden>
+    <div class="dialog-actions">
+      <button id="dialogCancel" value="cancel">Cancel</button>
+      <button id="dialogConfirm" class="primary" value="confirm">OK</button>
+    </div>
+  </form>
+</dialog>
+<script>
+(() => {
+  const storageKey='personal-library-books',legacyStorageKey='library-demo-books';
+  function loadBooks(){
+    const saved=localStorage.getItem(storageKey),legacy=localStorage.getItem(legacyStorageKey);
+    if(saved!==null){const parsed=JSON.parse(saved);if(!Array.isArray(parsed))throw new Error('Saved library data must be an array.');if(legacy!==null)localStorage.removeItem(legacyStorageKey);return parsed}
+    if(legacy===null)return [];
+    const parsed=JSON.parse(legacy);
+    if(!Array.isArray(parsed))throw new Error('Saved library data must be an array.');
+    const books=parsed.filter(book=>!['1','2','3'].includes(book.id));
+    localStorage.setItem(storageKey,JSON.stringify(books));
+    localStorage.removeItem(legacyStorageKey);
+    return books;
+  }
+  let books=loadBooks();
+  let selectedId=null,editingId=null,sortKey='title',sortAsc=true;
+  const $=id=>document.getElementById(id), form=$('bookForm'), title=$('title'), author=$('author'), year=$('year'), genre=$('genre'), appDialog=$('appDialog'), dialogInput=$('appDialogInput');
+  let resolveDialog;
+  appDialog.addEventListener('close',()=>{if(resolveDialog){const resolve=resolveDialog;resolveDialog=null;resolve({confirmed:appDialog.returnValue==='confirm',value:dialogInput.value})}});
+  function showDialog(titleText,message,{confirm=false,input=false}={}){
+    $('appDialogTitle').textContent=titleText;
+    $('appDialogMessage').textContent=message;
+    dialogInput.hidden=!input;dialogInput.value='';
+    $('dialogCancel').hidden=!confirm&&!input;
+    $('dialogConfirm').textContent=confirm?'Continue':input?'Borrow':'OK';
+    appDialog.returnValue='cancel';
+    const result=new Promise(resolve=>{resolveDialog=resolve});
+    appDialog.showModal();
+    if(input)dialogInput.focus();else $('dialogConfirm').focus();
+    return result;
+  }
+  year.max=new Date().getFullYear();
+  function save(){localStorage.setItem(storageKey,JSON.stringify(books))}
+  function render(){
+    const q=$('search').value.trim().toLowerCase();
+    const visible=books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(q)).sort((a,b)=>{const x=a[sortKey],y=b[sortKey];const cmp=typeof x==='number'?x-y:String(x||'').localeCompare(String(y||''));return sortAsc?cmp:-cmp});
+    const body=$('rows');body.replaceChildren();
+    if(!visible.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent=books.length?'No matching books.':'Your library is empty. Add a book using the form above.';tr.append(td);body.append(tr);return}
+    visible.forEach(b=>{const tr=document.createElement('tr');tr.dataset.id=b.id;if(b.id===selectedId)tr.className='selected';[b.title,b.author,b.year,b.genre].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});const td=document.createElement('td'),badge=document.createElement('span');badge.className='status'+(b.borrower?' borrowed':'');badge.textContent=b.borrower?'Borrowed':'Available';td.append(badge);tr.append(td);tr.addEventListener('click',()=>{selectedId=b.id;render()});tr.addEventListener('dblclick',()=>showDialog(b.title,`${b.title} by ${b.author} (${b.year})\n${b.genre}\n${b.borrower?'Borrowed by '+b.borrower:'Available'}`));body.append(tr)});
+  }
+  function clearForm(){form.reset();editingId=null;$('formHeading').textContent='Add a book';$('saveButton').textContent='Add book';year.max=new Date().getFullYear()}
+  form.addEventListener('submit',async e=>{e.preventDefault();if(!title.value.trim()||!author.value.trim()){await showDialog('Missing information','Title and author are required.');return}const y=Number(year.value);if(!Number.isInteger(y)||y<1450||y>new Date().getFullYear()){await showDialog('Invalid year',`Enter a whole year from 1450 to ${new Date().getFullYear()}.`);return}if(editingId){const b=books.find(x=>x.id===editingId);Object.assign(b,{title:title.value.trim(),author:author.value.trim(),year:y,genre:genre.value})}else books.push({id:crypto.randomUUID(),title:title.value.trim(),author:author.value.trim(),year:y,genre:genre.value,borrower:''});save();clearForm();render()});
+  $('clearButton').onclick=clearForm;$('search').oninput=render;
+  $('editButton').onclick=async()=>{const b=books.find(x=>x.id===selectedId);if(!b){await showDialog('Select a book','Choose a row in the table first.');return}editingId=b.id;title.value=b.title;author.value=b.author;year.value=b.year;genre.value=b.genre;$('formHeading').textContent='Edit book';$('saveButton').textContent='Save changes';window.scrollTo({top:0,behavior:'smooth'})};
+  $('deleteButton').onclick=async()=>{const b=books.find(x=>x.id===selectedId);if(!b){await showDialog('Select a book','Choose a row in the table first.');return}const result=await showDialog('Delete book',`Delete “${b.title}”?`,{confirm:true});if(result.confirmed){books=books.filter(x=>x.id!==b.id);selectedId=null;save();render()}};
+  $('borrowButton').onclick=async()=>{const b=books.find(x=>x.id===selectedId);if(!b){await showDialog('Select a book','Choose a row in the table first.');return}if(b.borrower){const result=await showDialog('Return book',`Return “${b.title}”, borrowed by ${b.borrower}?`,{confirm:true});if(!result.confirmed)return;b.borrower=''}else{const result=await showDialog('Borrow book',`Enter the borrower's name to borrow “${b.title}”.`,{input:true});if(!result.confirmed)return;if(!result.value.trim()){await showDialog('Name required',"Enter the borrower's name.");return}b.borrower=result.value.trim()}save();render()};
+  document.querySelectorAll('th[data-sort]').forEach(th=>th.onclick=()=>{const key=th.dataset.sort;if(sortKey===key)sortAsc=!sortAsc;else{sortKey=key;sortAsc=true}render()});render();
+})();
+</script>
+</body>
+</html>
