@@ -7,11 +7,11 @@ A small Java Swing desktop app for tracking a personal collection. Add and edit 
 ## Run in IntelliJ IDEA
 
 1. Install JDK 17 or newer.
-2. Open this folder in IntelliJ IDEA as a project.
-3. Mark `src` as Sources Root if IntelliJ does not do so automatically.
-4. Open `src/com/library/Main.java` and run `main`.
+2. Clone or download this repository, then open its root folder (the one containing `pom.xml`) in IntelliJ IDEA.
+3. If prompted, select the installed JDK 17 as the project SDK and import the Maven project.
+4. Open `src/com/library/Main.java` and click the run icon beside `main`.
 
-The program uses only the Java standard library and Swing; it needs no external dependencies.
+The project uses only the Java standard library and Swing at runtime. From a terminal with Maven installed, build an executable JAR with `mvn clean package`, then run it with `java -jar target/personal-library-manager-1.0-SNAPSHOT.jar`.
 
 ## Interface preview
 
